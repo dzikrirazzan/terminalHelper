@@ -43,7 +43,12 @@ function CommandList({
   focused: boolean;
   compact: boolean;
 }) {
-  const visibleCommands = commands.slice(0, compact ? 12 : 18);
+  const visibleLimit = compact ? 12 : 18;
+  const visibleStart = Math.min(
+    Math.max(0, selectedIndex - visibleLimit + 1),
+    Math.max(0, commands.length - visibleLimit)
+  );
+  const visibleCommands = commands.slice(visibleStart, visibleStart + visibleLimit);
 
   return (
     <Box flexDirection="column" borderStyle="single" borderColor={focused ? "cyan" : "gray"} width={compact ? 34 : 42} paddingX={1}>
@@ -57,7 +62,7 @@ function CommandList({
       <Text color="gray">cat: {category === "all" ? categories.join(", ") || "all" : category}</Text>
       <Box flexDirection="column" marginTop={1}>
         {visibleCommands.map((command, index) => {
-          const selected = index === selectedIndex;
+          const selected = index + visibleStart === selectedIndex;
 
           return (
             <Text key={command.id} color={selected ? "black" : "white"} backgroundColor={selected ? "cyan" : undefined}>

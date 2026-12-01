@@ -5,7 +5,7 @@ import React from "react";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { defaultNotes } from "../src/core/defaultNotes.js";
-import { loadNotes } from "../src/core/store.js";
+import { loadNotes, saveNotes } from "../src/core/store.js";
 import { TerminalHelpApp } from "../src/tui/TerminalHelpApp.js";
 
 async function tempConfigPath() {
@@ -71,6 +71,35 @@ describe("TerminalHelpApp", () => {
     await writeInput(app, "npm");
     await waitForFrame(app.lastFrame, "npm install");
 
+    app.unmount();
+  });
+
+  it("scrolls the command list to keep later selections visible", async () => {
+    const configPath = await tempConfigPath();
+    const notes = await loadNotes(configPath);
+    const expandedNotes = {
+      ...notes.notes,
+      commands: [
+        ...notes.notes.commands,
+        ...Array.from({ length: 10 }, (_, index) => ({
+          id: `extra-${index}`,
+          title: `extra command ${index}`,
+          category: "extras",
+          summary: "An extra command.",
+          syntax: ["extra"],
+          examples: [{ command: "extra", explanation: "Run an extra command." }],
+          tags: [],
+        })),
+      ],
+    };
+    await saveNotes(expandedNotes, configPath);
+    const app = renderTui(<TerminalHelpApp configPath={configPath} />);
+
+    await waitForFrame(app.lastFrame, `Loaded ${expandedNotes.commands.length} commands.`);
+    await writeInput(app, "j".repeat(notes.notes.commands.length));
+
+    await waitForFrame(app.lastFrame, "extra command 0");
+    expect(app.lastFrame()).toContain("> extra command 0");
     app.unmount();
   });
 
