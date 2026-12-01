@@ -3,9 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import React from "react";
 import { render } from "ink-testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defaultNotes } from "../src/core/defaultNotes.js";
 import { loadNotes, saveNotes } from "../src/core/store.js";
+import * as store from "../src/core/store.js";
 import { TerminalHelpApp } from "../src/tui/TerminalHelpApp.js";
 
 async function tempConfigPath() {
@@ -146,6 +147,25 @@ describe("TerminalHelpApp", () => {
     const savedNotes = await loadNotes(configPath);
     expect(savedNotes.notes.commands.find((command) => command.id === "cd")?.title).toBe("cd");
     expect(savedNotes.notes.commands).toHaveLength(defaultNotes.commands.length);
+    app.unmount();
+  });
+
+  it("keeps the editor open when saving a command fails", async () => {
+    const configPath = await tempConfigPath();
+    const saveSpy = vi.spyOn(store, "saveNotes").mockRejectedValue(new Error("Disk is full"));
+    const app = renderTui(<TerminalHelpApp configPath={configPath} compact />);
+
+    await waitForFrame(app.lastFrame, `Loaded ${defaultNotes.commands.length} commands.`);
+    await writeInput(app, "a");
+    for (const value of ["custom", "custom", "files", "A custom note.", "custom", "custom", "Run custom.", "custom", ""]) {
+      await writeInput(app, value);
+      await pressEnter(app);
+    }
+
+    await waitForFrame(app.lastFrame, "Disk is full");
+    expect(app.lastFrame()).toContain("Add command");
+    expect(saveSpy).toHaveBeenCalledOnce();
+    saveSpy.mockRestore();
     app.unmount();
   });
 });

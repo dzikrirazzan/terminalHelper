@@ -239,8 +239,11 @@ export function TerminalHelpApp({ configPath, compact = false }: TerminalHelpApp
       setResolvedConfigPath(result.configPath);
       setStatus(nextStatus);
       setError(null);
+      return true;
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : String(caughtError));
+      setStatus(caughtError instanceof Error ? caughtError.message : String(caughtError));
+      setError(null);
+      return false;
     }
   };
 
@@ -283,7 +286,11 @@ export function TerminalHelpApp({ configPath, compact = false }: TerminalHelpApp
       }
 
       const nextNotes = upsertCommand(notes, command);
-      await persistNotes(nextNotes, `${formMode === "add" ? "Added" : "Saved"} ${command.title}.`);
+      const saved = await persistNotes(nextNotes, `${formMode === "add" ? "Added" : "Saved"} ${command.title}.`);
+      if (!saved) {
+        return;
+      }
+
       setFormMode(null);
       setFocus("list");
       setQuery("");
