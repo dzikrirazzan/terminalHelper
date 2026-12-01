@@ -64,7 +64,7 @@ export function validateCommand(value: unknown, field = "command"): CommandEntry
     summary: requireString(value.summary, `${field}.summary`),
     syntax: requireStringArray(value.syntax, `${field}.syntax`),
     examples: validateExamples(value.examples, `${field}.examples`),
-    tags: Array.isArray(value.tags) ? requireStringArray(value.tags, `${field}.tags`) : [],
+    tags: value.tags === undefined || value.tags === null ? [] : requireStringArray(value.tags, `${field}.tags`),
     notes: optionalString(value.notes, `${field}.notes`),
   };
 

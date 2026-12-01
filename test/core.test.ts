@@ -7,7 +7,7 @@ import { getDoctorReport, hasCommand } from "../src/core/doctor.js";
 import { defaultNotes } from "../src/core/defaultNotes.js";
 import { filterCommands, getSearchScore } from "../src/core/search.js";
 import { deleteCommand, loadNotes, resetNotes, saveNotes, upsertCommand } from "../src/core/store.js";
-import { ConfigError } from "../src/core/validation.js";
+import { ConfigError, validateCommand } from "../src/core/validation.js";
 
 async function tempConfigPath() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "terminal-help-"));
@@ -142,6 +142,18 @@ describe("config normalization", () => {
 
     expect(notes.notes.commands[0]).toMatchObject({ id: "custom", title: "custom command", category: "tools", summary: "A useful note." });
     expect(notes.notes.commands[0].tags).toEqual(["tool"]);
+  });
+
+  it("rejects malformed tags instead of silently discarding them", () => {
+    expect(() => validateCommand({
+      id: "custom",
+      title: "custom",
+      category: "tools",
+      summary: "A useful note.",
+      syntax: ["custom"],
+      examples: [{ command: "custom", explanation: "Run it." }],
+      tags: "tool",
+    })).toThrow(ConfigError);
   });
 });
 
