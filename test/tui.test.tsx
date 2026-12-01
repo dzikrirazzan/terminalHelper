@@ -121,6 +121,9 @@ describe("TerminalHelpApp", () => {
     expect(notes.notes.commands.some((command) => command.id === "custom-touch")).toBe(true);
 
     app.stdin.write("d");
+    await waitForFrame(app.lastFrame, "press y to delete");
+    expect((await loadNotes(configPath)).notes.commands.some((command) => command.id === "custom-touch")).toBe(true);
+    await writeInput(app, "y");
     await waitForFrame(app.lastFrame, "Deleted custom touch");
     notes = await loadNotes(configPath);
     expect(notes.notes.commands.some((command) => command.id === "custom-touch")).toBe(false);

@@ -7,7 +7,7 @@ import { ConfigError } from "../core/validation.js";
 import { openConfigFile } from "../core/openFile.js";
 import { commandFromValues, formFields, valuesFromCommand, type FormMode, type FormValues } from "./form.js";
 
-type FocusMode = "list" | "search" | "detail" | "form";
+type FocusMode = "list" | "search" | "detail" | "form" | "confirm-delete";
 
 export type TerminalHelpAppProps = {
   configPath?: string;
@@ -173,7 +173,9 @@ function FormPanel({
 
 function Footer({ status, focus }: { status: string; focus: FocusMode }) {
   const help =
-    focus === "search"
+    focus === "confirm-delete"
+      ? "press y to delete | n or esc to cancel"
+      : focus === "search"
       ? "type to filter | enter apply | esc cancel"
       : focus === "form"
         ? "enter next/save | backspace edit | esc cancel"
@@ -331,6 +333,23 @@ export function TerminalHelpApp({ configPath, compact = false }: TerminalHelpApp
       return;
     }
 
+    if (focus === "confirm-delete") {
+      if (key.escape || input.toLowerCase() === "n") {
+        setFocus("list");
+        setStatus("Delete cancelled.");
+        return;
+      }
+
+      if (input.toLowerCase() === "y" && selectedCommand && notes) {
+        const nextNotes = deleteCommand(notes, selectedCommand.id);
+        void persistNotes(nextNotes, `Deleted ${selectedCommand.title}. Use config reset to restore defaults.`);
+        setSelectedIndex(0);
+        setFocus("list");
+      }
+
+      return;
+    }
+
     if (input === "q") {
       exit();
       return;
@@ -368,9 +387,8 @@ export function TerminalHelpApp({ configPath, compact = false }: TerminalHelpApp
     }
 
     if (input === "d" && selectedCommand && notes) {
-      const nextNotes = deleteCommand(notes, selectedCommand.id);
-      void persistNotes(nextNotes, `Deleted ${selectedCommand.title}. Use config reset to restore defaults.`);
-      setSelectedIndex(0);
+      setFocus("confirm-delete");
+      setStatus(`Delete ${selectedCommand.title}? Press y to confirm, n or Esc to cancel.`);
       return;
     }
 

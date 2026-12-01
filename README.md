@@ -97,7 +97,7 @@ Reset creates a `notes.yaml.backup` beside the config first, so your custom note
 - `enter`: open command details
 - `a`: add command
 - `e`: edit selected command
-- `d`: delete selected command
+- `d`: delete selected command after confirmation
 - `r`: reload notes
 - `o`: open the notes file
 - `escape`: leave the current mode
