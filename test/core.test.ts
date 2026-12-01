@@ -153,6 +153,11 @@ describe("command search", () => {
     expect(filterCommands(defaultNotes.commands, "working missing")).toHaveLength(0);
   });
 
+  it("matches categories without case sensitivity", () => {
+    expect(filterCommands(defaultNotes.commands, "", " GIT ").every((command) => command.category.toLowerCase() === "git")).toBe(true);
+    expect(filterCommands(defaultNotes.commands, "", "GIT")).not.toHaveLength(0);
+  });
+
   it("scores exact and title matches above broad content matches", () => {
     const exact = defaultNotes.commands.find((command) => command.id === "git-status");
     const broad = defaultNotes.commands.find((command) => command.id === "git-clone");

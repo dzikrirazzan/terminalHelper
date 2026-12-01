@@ -6,10 +6,11 @@ export function getCategories(commands: CommandEntry[]): string[] {
 
 export function filterCommands(commands: CommandEntry[], query: string, category = "all"): CommandEntry[] {
   const normalizedQuery = query.trim().toLowerCase();
+  const normalizedCategory = category.trim().toLowerCase();
   const queryTerms = normalizedQuery.split(/\s+/).filter(Boolean);
 
   return commands.filter((command) => {
-    const matchesCategory = category === "all" || command.category === category;
+    const matchesCategory = normalizedCategory === "all" || command.category.toLowerCase() === normalizedCategory;
     const searchable = [
       command.id,
       command.title,
