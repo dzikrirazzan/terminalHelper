@@ -130,4 +130,22 @@ describe("TerminalHelpApp", () => {
 
     app.unmount();
   });
+
+  it("does not replace an existing command when adding a duplicate id", async () => {
+    const configPath = await tempConfigPath();
+    const app = renderTui(<TerminalHelpApp configPath={configPath} compact />);
+
+    await waitForFrame(app.lastFrame, `Loaded ${defaultNotes.commands.length} commands.`);
+    await writeInput(app, "a");
+    for (const value of ["cd", "replacement", "custom", "A replacement note.", "replacement", "replacement", "A replacement.", "custom", ""]) {
+      await writeInput(app, value);
+      await pressEnter(app);
+    }
+
+    await waitForFrame(app.lastFrame, "already exists");
+    const savedNotes = await loadNotes(configPath);
+    expect(savedNotes.notes.commands.find((command) => command.id === "cd")?.title).toBe("cd");
+    expect(savedNotes.notes.commands).toHaveLength(defaultNotes.commands.length);
+    app.unmount();
+  });
 });

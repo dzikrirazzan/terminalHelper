@@ -275,6 +275,13 @@ export function TerminalHelpApp({ configPath, compact = false }: TerminalHelpApp
 
     try {
       const command = commandFromValues(nextValues, formFallback);
+      if (formMode === "add" && notes.commands.some((item) => item.id === command.id)) {
+        setFormValues(nextValues);
+        setFieldIndex(0);
+        setStatus(`A note with the id “${command.id}” already exists. Enter a different id.`);
+        return;
+      }
+
       const nextNotes = upsertCommand(notes, command);
       await persistNotes(nextNotes, `${formMode === "add" ? "Added" : "Saved"} ${command.title}.`);
       setFormMode(null);
