@@ -185,4 +185,25 @@ describe("command search", () => {
     expect(command).toBeDefined();
     expect(getSearchScore(command!, "npm install")).toBeGreaterThan(getSearchScore(command!, "npm"));
   });
+
+  it("ranks matches in summaries and syntax above matches in notes", () => {
+    const summaryMatch = {
+      ...defaultNotes.commands[0],
+      id: "summary-match",
+      title: "An unrelated command",
+      summary: "Find the distinctive keyword here.",
+      syntax: ["run"],
+      examples: [],
+      tags: [],
+      notes: undefined,
+    };
+    const notesMatch = {
+      ...summaryMatch,
+      id: "notes-match",
+      summary: "A generic description.",
+      notes: "The distinctive keyword is mentioned here.",
+    };
+
+    expect(getSearchScore(summaryMatch, "distinctive")).toBeGreaterThan(getSearchScore(notesMatch, "distinctive"));
+  });
 });
