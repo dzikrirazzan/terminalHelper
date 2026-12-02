@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { constants } from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { resolveConfigPath } from "./config.js";
@@ -87,7 +88,18 @@ export async function resetNotes(configPath?: string): Promise<NotesStoreResult>
   const resolvedPath = resolveConfigPath(configPath);
 
   if (await fileExists(resolvedPath)) {
-    await fs.copyFile(resolvedPath, `${resolvedPath}.backup`);
+    for (let suffix = 0; ; suffix += 1) {
+      const backupPath = `${resolvedPath}.backup${suffix ? `.${suffix}` : ""}`;
+
+      try {
+        await fs.copyFile(resolvedPath, backupPath, constants.COPYFILE_EXCL);
+        break;
+      } catch (caughtError) {
+        if (!(caughtError instanceof Error) || !("code" in caughtError) || caughtError.code !== "EEXIST") {
+          throw caughtError;
+        }
+      }
+    }
   }
 
   return saveNotes(defaultNotes, resolvedPath);

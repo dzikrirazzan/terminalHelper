@@ -87,7 +87,7 @@ Run `terminal-help config validate` in scripts or before sharing a notes file to
 Run `terminal-help config list` to print every saved command id and title.
 Category filters are case-insensitive, so `--category GIT` works the same as `--category git`.
 Add `--json` when another script needs the complete command entries as machine-readable output.
-Reset creates a `notes.yaml.backup` beside the config first, so your custom notes can be recovered if needed.
+Reset backs up the config beside it as `notes.yaml.backup`. If that backup already exists, it uses the next available numbered name (for example, `notes.yaml.backup.1`) instead of overwriting an earlier backup.
 
 ## Terminal controls
 

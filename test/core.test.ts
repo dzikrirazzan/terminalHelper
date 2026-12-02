@@ -79,6 +79,22 @@ describe("notes store", () => {
     expect(await fs.readFile(`${configPath}.backup`, "utf8")).toContain("version: 1");
   });
 
+  it("preserves earlier reset backups by creating a numbered backup", async () => {
+    const configPath = await tempConfigPath();
+    await saveNotes({ version: 1, commands: [defaultNotes.commands[0]] }, configPath);
+    const originalContents = await fs.readFile(configPath, "utf8");
+    const backupPath = `${configPath}.backup`;
+    const numberedBackupPath = `${backupPath}.1`;
+    await fs.writeFile(backupPath, "earlier backup", "utf8");
+    await fs.writeFile(numberedBackupPath, "another earlier backup", "utf8");
+
+    await resetNotes(configPath);
+
+    expect(await fs.readFile(backupPath, "utf8")).toBe("earlier backup");
+    expect(await fs.readFile(numberedBackupPath, "utf8")).toBe("another earlier backup");
+    expect(await fs.readFile(`${backupPath}.2`, "utf8")).toBe(originalContents);
+  });
+
   it("keeps custom notes and adds new built-in commands", async () => {
     const configPath = await tempConfigPath();
     const customNotes = {
