@@ -2,8 +2,14 @@ import path from "node:path";
 import os from "node:os";
 import { describe, expect, it, vi } from "vitest";
 import { createProgram } from "../src/cli/program.js";
+import { hasExecutable } from "../src/cli/shell.js";
 
 describe("CLI", () => {
+  it("detects available executables", () => {
+    expect(hasExecutable("node")).toBe(true);
+    expect(hasExecutable("terminal-help-command-that-does-not-exist")).toBe(false);
+  });
+
   it("prints help", async () => {
     let output = "";
     const program = createProgram();
